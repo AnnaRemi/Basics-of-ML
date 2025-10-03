@@ -1,2 +1,219 @@
-\subsection{Regression}
-Your content here.
+\documentclass[10pt, oneside]{article} 
+\usepackage{amsmath, amsthm, amssymb, calrsfs, wasysym, verbatim, bbm, color, graphics, geometry}
+
+\geometry{tmargin=.75in, bmargin=.75in, lmargin=.75in, rmargin = .75in}  
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Cdot}{\boldsymbol{\cdot}}
+
+\newtheorem{thm}{Theorem}
+\newtheorem{defn}{Definition}
+\newtheorem{conv}{Convention}
+\newtheorem{rem}{Remark}
+\newtheorem{lem}{Lemma}
+\newtheorem{cor}{Corollary}
+
+
+\title{From Basic Machine Learning: Lecture notes}
+\author{Lecturer Scott Pesme \\ Notes by Anna Remizova}
+\date{Academic Year 2025-2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\vspace{.25in}
+
+\section{Lecture 1: Regression}
+\subsection{Linear Regression Problem Statement}
+
+We are given a dataset of input--output pairs:
+\[
+\{(x_i, y_i)\}_{i=1}^m, 
+\quad x_i \in \mathbb{R}^n, \; y_i \in \mathbb{R}.
+\]
+
+We want to learn a predictor function \(p_w(x)\) from inputs \(x\) to outputs \(y\), 
+parameterized by a weight vector \(w\).
+
+\subsection*{Model}
+The prediction is defined as an inner product in some feature space \(\varphi(x)\):
+\[
+p_w(x) \;=\; \langle w, \, \varphi(x) \rangle, 
+\quad w \in \mathbb{R}^d,
+\]
+where \(\varphi:\mathbb{R}^n \to \mathbb{R}^d\) maps inputs to feature vectors 
+(for example, including \(1, x, x^2\), etc.).
+
+\subsection*{Loss Function}
+We measure the quality of predictions using the mean squared error (MSE):
+\[
+\mathcal{L}(w) \;=\; \frac{1}{m} \sum_{i=1}^m \big(y_i - p_w(x_i)\big)^2.
+\]
+
+In matrix form, let
+\[
+X \in \mathbb{R}^{m \times d} \quad \text{be the design matrix, where rows are } \varphi(x_i)^\top,
+\]
+\[
+y \in \mathbb{R}^m \quad \text{be the vector of targets,} \qquad
+w \in \mathbb{R}^d \quad \text{the parameter vector.}
+\]
+
+Then the loss can be written as
+\[
+\mathcal{L}(w) \;=\; \frac{1}{m} \, \| y - Xw \|_2^2.
+\]
+
+\subsection*{Optimization}
+Taking the gradient with respect to \(w\):
+\[
+\nabla_w \mathcal{L}(w) 
+= -X^\top y + X^\top X w.
+\]
+
+Setting the gradient to zero yields the \textbf{normal equations}:
+\[
+X^\top X w = X^\top y.
+\]
+
+\subsection*{Solution}
+If \(X^\top X\) is invertible, the unique minimizer is
+\[
+\boxed{ \; \hat{w} = (X^\top X)^{-1} X^\top y \;}
+\]
+
+This is the least squares estimator of linear regression.
+
+
+\subsection*{Linear model: $p_w(x)=b+ax$}
+
+Given data $\{(x_i,y_i)\}_{i=1}^m$, define
+\[
+X=\begin{bmatrix}
+1 & x_1\\
+1 & x_2\\
+\vdots & \vdots\\
+1 & x_m
+\end{bmatrix}\in\mathbb{R}^{m\times 2},\quad
+w=\begin{bmatrix} b\\ a\end{bmatrix}\in\mathbb{R}^2,\quad
+y=\begin{bmatrix} y_1\\ \vdots\\ y_m\end{bmatrix}\in\mathbb{R}^m.
+\]
+The MSE objective is
+\[
+\mathcal{L}(w)=\frac{1}{m}\,\|y-Xw\|_2^2.
+\]
+
+\paragraph{Normal equations and solution.}
+\[
+X^\top X\,w=X^\top y
+\quad\Longrightarrow\quad
+\hat w=(X^\top X)^{-1}X^\top y
+=
+\begin{bmatrix}\hat b\\ \hat a\end{bmatrix}.
+\]
+
+
+
+\subsection*{Quadratic model: $p_w(x) \;=\; b + a\,x + c\,x^2$}
+Given data $\{(x_i,y_i)\}_{i=1}^m$, the design matrix $X\in\mathbb{R}^{m\times 3}$,
+parameter vector $w$, and target vector $y\in\mathbb{R}^m$ are
+\[
+X \;=\; 
+\begin{bmatrix}
+1 & x_1 & x_1^2 \\
+1 & x_2 & x_2^2 \\
+\vdots & \vdots & \vdots \\
+1 & x_m & x_m^2 
+\end{bmatrix},
+\qquad
+w \;=\; \begin{bmatrix} b \\ a \\ c \end{bmatrix},
+\qquad
+y \;=\; \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_m \end{bmatrix}.
+\]
+
+The MSE objective is
+\[
+\mathcal{L}(w) \;=\; \frac{1}{m}\,\|y - Xw\|_2^2.
+\]
+
+\subsection*{Normal equations and solution}
+Taking the gradient and setting it to zero gives the normal equations
+\[
+X^\top X\,w \;=\; X^\top y.
+\]
+If $X^\top X$ is invertible (e.g., the columns $1, x, x^2$ are linearly independent over the sample),
+the unique minimizer is
+\[{\;\hat w \;=\; (X^\top X)^{-1} X^\top y
+\;=\;
+\begin{bmatrix} \hat b \\ \hat a \\ \hat c \end{bmatrix}. \;}
+\]
+
+
+\subsection{Gradient Descent (GD) and Stochastic Gradient Descent (SGD)}
+
+\subsection*{Setup}
+Given data $\{(x_i,y_i)\}_{i=1}^m$ with $x_i\in\mathbb{R}^d$, consider the empirical risk
+\[
+L(w) \;=\; \frac{1}{m}\sum_{i=1}^m \ell_i(w),
+\qquad
+\]
+For squared loss,
+\[
+\nabla L(w) \;=\; \frac{1}{m}\sum_{i=1}^m \big(\langle x_i,w\rangle - y_i\big)\,x_i
+\;=\; \tfrac{1}{m} X^\top(Xw-y),
+\]
+where $X=[x_1^\top;\ldots;x_m^\top]\in\mathbb{R}^{m\times d}$.
+
+\subsection*{Gradient Descent (GD)}
+Initialize $w_0\in\mathbb{R}^d$ and for $k=0,1,2,\ldots$ update
+\[
+\boxed{\; w_{k+1} \;=\; w_k \;-\; \gamma\, \nabla L(w_k), \qquad \gamma>0. \;}
+\]
+
+\paragraph{Theorem (informal, matching notes).}
+If $\gamma<\gamma_{\max}$, then
+\[
+L(w_k)\;\xrightarrow[k\to\infty]{}\; \min_w L(w) \;=\; L^{*},
+\qquad
+L(w_k)-L^{*} \;\le\; \mathcal{O}\!\left(\frac{1}{k}\right).
+\]
+
+Each GD step costs $\mathcal{O}(md)$ to compute the full gradient.
+
+\subsection*{Stochastic Gradient Descent (SGD)}
+Write $L(w)=\tfrac{1}{m}\sum_{i=1}^m \ell_i(w)$. At iteration $k$,
+sample $i_k \sim \mathcal{U}[1,m]$ and set
+\[
+g_k \;:=\; \nabla \ell_{i_k}(w_k),
+\qquad  
+\]
+\[
+\boxed{\; w_{k+1} \;=\; w_k \;-\; \gamma_k\, g_k. \;}
+\]
+For squared loss,
+\[
+g_k \;=\; \big(\langle x_{i_k}, w_k\rangle - y_{i_k}\big)\,x_{i_k}
+\qquad
+% \mathbb{E}[g_k \mid w_k] \;=\; \nabla L(w_k).
+\]
+Each SGD step costs $\mathcal{O}(d)$.
+
+\subsection*{Specialization to Linear Regression}
+\[
+\ell_i(w)=\tfrac1m(\langle x_i,w\rangle-y_i)^2,\quad
+\nabla \ell_i(w)=(\langle x_i,w\rangle-y_i)\,x_i.
+\]
+\[
+\textbf{GD:}\;\; w_{k+1}=w_k-\gamma\,\tfrac{1}{m}\sum_{i=1}^m(\langle x_i,w_k\rangle-y_i)x_i.
+\qquad
+\textbf{SGD:}\;\; w_{k+1}=w_k-\gamma_k\,(\langle x_{i_k},w_k\rangle-y_{i_k})x_{i_k}.
+\]
+
+
+\end{document}
